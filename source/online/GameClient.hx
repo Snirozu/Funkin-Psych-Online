@@ -114,7 +114,7 @@ class GameClient {
 			leaveRoom();
 			LoadingScreen.toggle(false);
 			if (err.code == 5003)
-				Waiter.putPersist(() -> {
+				Async.runOnMain(() -> {
 					FlxG.switchState(() -> new OutdatedState());
 				});
 			return;
@@ -149,7 +149,7 @@ class GameClient {
 			}
 		}
 
-		Waiter.putPersist(() -> {
+		Async.runOnMain(() -> {
 			var tries = 50;
 			// great stuff colyseus
 			while (getPlayerSelf() == null) {

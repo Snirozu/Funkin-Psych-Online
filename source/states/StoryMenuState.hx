@@ -94,9 +94,14 @@ class StoryMenuState extends MusicBeatState
 			var isLocked:Bool = weekIsLocked(WeekData.weeksList[i]);
 			if(!isLocked || !weekFile.hiddenUntilUnlocked)
 			{
+				// PSYCH ONLINE EXCLUSIVE BEHAVIOR!!!! (remember because i forgot)
+				var fileNameSplit = weekFile.fileName.split(':');
+				var originDir = fileNameSplit[0];
+				var fileName = fileNameSplit[1];
+
 				loadedWeeks.push(weekFile);
 				WeekData.setDirectoryFromWeek(weekFile);
-				var weekThing:MenuItem = new MenuItem(0, bgSprite.y + 396, WeekData.weeksList[i]);
+				var weekThing:MenuItem = new MenuItem(0, bgSprite.y + 396, fileName);
 				
 				weekThing.y += ((weekThing.height + 20) * num);
 				weekThing.ID = num;

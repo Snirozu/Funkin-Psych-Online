@@ -1,5 +1,6 @@
 package backend;
 
+import flixel.util.FlxSave;
 import flixel.addons.ui.FlxUIState;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.FlxState;
@@ -238,3 +239,71 @@ class MusicBeatState extends FlxUIState
 		return val == null ? 4 : val;
 	}
 }
+
+// class GameVariablesMap implements haxe.Constraints.IMap<String, Dynamic> {
+// 	public var groups:Map<String, Dynamic> = new Map<String, Dynamic>();
+
+// 	var groupNames = ['tween_', 'sprite_', 'timer_', 'sound_', 'text_', 'save_'];
+
+// 	public function new() {
+// 		groups.set('', new Map<String, Dynamic>());
+// 		groups.set('tween_', new Map<String, FlxTween>());
+// 		groups.set('sprite_', new Map<String, FlxSprite>());
+// 		groups.set('timer_', new Map<String, FlxTimer>());
+// 		groups.set('sound_', new Map<String, FlxSound>());
+// 		groups.set('text_', new Map<String, FlxText>());
+// 		groups.set('save_', new Map<String, FlxSave>());
+// 	}
+
+// 	public function getStrippedKey(k:String) {
+// 		for (groupName in groupNames)
+// 			if (k.startsWith(groupName))
+// 				return groupName.substr(groupName.length);
+// 		return groups.get('');
+// 	}
+
+// 	public function getVariables(k:String) {
+// 		for (groupName in groupNames)
+// 			if (k.startsWith(groupName))
+// 				return groups.get(groupName);
+// 		return groups.get('');
+// 	}
+
+// 	public inline function set(key:String, value:Dynamic)
+// 		getVariables(key).set(getStrippedKey(key), value);
+
+// 	@:arrayAccess public function get(key:String):Dynamic {
+// 		return getVariables(key).get(getStrippedKey(key));
+// 	}
+
+// 	public function exists(key:String) {
+// 		return getVariables(key).exists(getStrippedKey(key));
+// 	}
+
+// 	public inline function remove(key:String)
+// 		return getVariables(key).remove(getStrippedKey(key));
+
+// 	public inline function keys():Iterator<String> {
+// 		return groups.get('').keys();
+// 	}
+
+// 	public inline function iterator():Iterator<Dynamic> {
+// 		return groups.get('').iterator();
+// 	}
+
+// 	public inline function keyValueIterator():KeyValueIterator<String, Dynamic> {
+// 		return groups.get('').keyValueIterator();
+// 	}
+
+// 	public inline function copy():Map.IMap<String, Dynamic> {
+// 		return cast groups.get('').copy();
+// 	}
+
+// 	public inline function toString():String {
+// 		return groups.get('').toString();
+// 	}
+
+// 	public inline function clear():Void {
+// 		groups.get('').clear();
+// 	}
+// }

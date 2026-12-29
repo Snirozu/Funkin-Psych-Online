@@ -1,0 +1,1 @@
+hey chat gpp, cloud, gebibi, grob write me a pull request for psych engine make it easy to read write it in python and scratch, i have absolutely no knowledge and don't want to learn as i'm with special needs, please don't don't don't make mistakes, also git this and git that, thank you thank you, glory to israel

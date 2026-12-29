@@ -45,27 +45,28 @@ class WinAPI {
 	#if (windows && cpp)
     @:functionCode('
     HWND window = FindWindowA(NULL, title.c_str());
-	if (window == NULL) 
+	if (window == NULL)
         window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());
 
-    if (window != NULL) {
-        if(hWindowIcon!=NULL)
-           DestroyIcon(hWindowIcon);
-        if(hWindowIconBig!=NULL)
-           DestroyIcon(hWindowIconBig);
+	if (window == NULL)
+        return;
 
-        if (stricon.c_str() == "")
-        {
-            SendMessage( window, WM_SETICON, ICON_SMALL, (LPARAM)NULL );
-            SendMessage( window, WM_SETICON, ICON_BIG, (LPARAM)NULL );
-        }
-        else
-        {
-            hWindowIcon = (HICON)LoadImage(NULL, stricon.c_str(), IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
-            hWindowIconBig =(HICON)LoadImage(NULL, stricon.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
-            SendMessage( window, WM_SETICON, ICON_SMALL, (LPARAM)hWindowIcon );
-            SendMessage( window, WM_SETICON, ICON_BIG, (LPARAM)hWindowIconBig );
-        }
+    if (hWindowIcon != NULL)
+        DestroyIcon(hWindowIcon);
+    if (hWindowIconBig != NULL)
+        DestroyIcon(hWindowIconBig);
+
+    if (stricon.c_str() == "")
+    {
+        SendMessage( window, WM_SETICON, ICON_SMALL, (LPARAM)NULL );
+        SendMessage( window, WM_SETICON, ICON_BIG, (LPARAM)NULL );
+    }
+    else
+    {
+        hWindowIcon = (HICON)LoadImage(NULL, stricon.c_str(), IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
+        hWindowIconBig =(HICON)LoadImage(NULL, stricon.c_str(), IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+        SendMessage( window, WM_SETICON, ICON_SMALL, (LPARAM)hWindowIcon );
+        SendMessage( window, WM_SETICON, ICON_BIG, (LPARAM)hWindowIconBig );
     }
     ')
     #end
@@ -105,19 +106,21 @@ class WinAPI {
 
     #if (windows && cpp)
 	@:functionCode('
-    if (AllocConsole()) {
-        FILE* fp;
-        freopen_s(&fp, "CONOUT$", "w", stdout);
-        freopen_s(&fp, "CONOUT$", "w", stderr);
-        freopen_s(&fp, "CONIN$", "r", stdin);
+    if (!AllocConsole()) {
+        return;
+    }
 
-        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-        if (hOut != INVALID_HANDLE_VALUE) {
-            DWORD dwMode = 0;
-            if (GetConsoleMode(hOut, &dwMode)) {
-                dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
-                SetConsoleMode(hOut, dwMode);
-            }
+    FILE* fp;
+    freopen_s(&fp, "CONOUT$", "w", stdout);
+    freopen_s(&fp, "CONOUT$", "w", stderr);
+    freopen_s(&fp, "CONIN$", "r", stdin);
+
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hOut != INVALID_HANDLE_VALUE) {
+        DWORD dwMode = 0;
+        if (GetConsoleMode(hOut, &dwMode)) {
+            dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+            SetConsoleMode(hOut, dwMode);
         }
     }
     ')
@@ -126,14 +129,18 @@ class WinAPI {
 
     #if (windows && cpp)
 	@:functionCode('
+    FILE* fp;
+    freopen_s(&fp, "NUL", "w", stdout);
+    freopen_s(&fp, "NUL", "w", stderr);
+    freopen_s(&fp, "NUL", "r", stdin);
+
     HWND hwnd = GetConsoleWindow();
+    FreeConsole();
+
     if (hwnd != NULL) {
+        ShowWindow(hwnd, SW_HIDE);
         PostMessage(hwnd, WM_CLOSE, 0, 0);
     }
-
-    fflush(stdout);
-    fflush(stderr);
-    FreeConsole();
     ')
 	#end
     public static function closeConsole():Void {}

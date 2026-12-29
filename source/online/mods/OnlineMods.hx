@@ -60,6 +60,22 @@ class OnlineMods {
 		if (url == null || url.trim() == "")
 			return;
 
+		if (StringTools.startsWith(url, "https://gamebanana.com/mods/download/")) {
+			LoadingScreen.toggle(true);
+			GameBanana.getMod(url.substring("https://gamebanana.com/mods/download/".length), (mod, err) -> {
+				Waiter.putPersist(() -> {
+					LoadingScreen.toggle(false);
+					if (err != null) {
+						Alert.alert("Failed to download!", "For mod: " + url + "\n" + ShitUtil.readableError(err));
+						return;
+					}
+
+					GameBanana.downloadMod(mod, onSuccess);
+				});
+			});
+			return;
+		}
+
 		if (StringTools.startsWith(url, "https://gamebanana.com/mods/")) {
 			LoadingScreen.toggle(true);
 			GameBanana.getMod(url.substring("https://gamebanana.com/mods/".length), (mod, err) -> {

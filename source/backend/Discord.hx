@@ -77,13 +77,14 @@ class DiscordClient
 
 	private static function onJoin(secret:cpp.ConstCharStar):Void
 	{
-		Waiter.putPersist(() -> {
+		Async.runOnMain(() -> {
 			GameClient.joinRoom(cast(secret, String), (err) -> {
 				if (err != null) {
+					Log.error('Failed to join room: $err');
 					return;
 				}
 
-				Waiter.putPersist(() -> {
+				Async.runOnMain(() -> {
 					FlxG.switchState(() -> new RoomState());
 				});
 			});
@@ -143,7 +144,7 @@ class DiscordClient
 		presence.details = details;
 		presence.smallImageKey = smallImageKey;
 		presence.largeImageKey = largeImageKey;
-		presence.largeImageText = "Engine Version: " + states.MainMenuState.psychEngineVersion;
+		presence.largeImageText = "Psych Online v" + Main.PSYCH_ONLINE_VERSION;
 		// Obtained times are in milliseconds so they are divided so Discord can use it
 		presence.startTimestamp = Std.int(startTimestamp / 1000);
 		presence.endTimestamp = Std.int(endTimestamp / 1000);

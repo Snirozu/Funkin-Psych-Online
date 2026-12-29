@@ -61,8 +61,13 @@ import online.backend.Deflection;
 
 using StringTools;
 using ArrayTools;
-#end
+
+import online.backend.Async;
+import sys.thread.Lock as ThreadLock;
 
 #if away3d
 import away3d.tools.utils.Drag3D;
+#end
+
+// end of !macro
 #end

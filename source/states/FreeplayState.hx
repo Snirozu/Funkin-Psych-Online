@@ -1366,11 +1366,11 @@ class FreeplayState extends MusicBeatState
 						songsIcons.set(futureIndex, icon);
 						changeSelection(0, false);
 					}
-					futureIcon = null;
 				}
 				catch (exc) {
 					Log.error(exc);
 				}
+				futureIcon = null;
 			}
 		}
 		else if (futureQueue.length > 0) {

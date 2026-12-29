@@ -10,6 +10,7 @@ package states;
 // "function eventEarlyTrigger" - Used for making your event start a few MILLISECONDS earlier
 // "function triggerEvent" - Called when the song hits your event's timestamp, this is probably what you were looking for
 
+import shaders.ErrorHandledShader;
 import objects.Character.CharacterFile;
 import haxe.Timer;
 import online.s3d.FunkinStage3D;
@@ -1191,10 +1192,10 @@ class PlayState extends MusicBeatState
 		preloadTasks.push(() -> {
 			comboGroup = new FlxSpriteGroup();
 			add(comboGroup);
-			noteGroup = new FlxTypedGroup<FlxBasic>();
-			add(noteGroup);
 			uiGroup = new FlxSpriteGroup();
 			add(uiGroup);
+			noteGroup = new FlxTypedGroup<FlxBasic>();
+			add(noteGroup);
 
 			uiGroup.cameras = [camHUD];
 			noteGroup.cameras = [camHUD];
@@ -1227,7 +1228,8 @@ class PlayState extends MusicBeatState
 		preloadTasks.push(() -> {
 			if (replayPlayer == null && ClientPrefs.data.noteUnderlayOpacity > 0) {
 				noteUnderlays = new FlxTypedGroup<FlxSprite>();
-				noteGroup.add(noteUnderlays);
+				noteUnderlays.cameras = [camHUD];
+				insert(members.indexOf(uiGroup), noteUnderlays);
 			}
 
 			strumLineNotes = new FlxTypedGroup<StrumNote>();
@@ -6462,75 +6464,68 @@ class PlayState extends MusicBeatState
 
 	#if (!flash && sys)
 	public var runtimeShaders:Map<String, Array<String>> = new Map<String, Array<String>>();
-	public function createRuntimeShader(name:String):FlxRuntimeShader
+	public function createRuntimeShader(shaderName:String):ErrorHandledRuntimeShader
 	{
-		if(!ClientPrefs.data.shaders) return new FlxRuntimeShader();
+		#if (!flash && sys)
+		if(!ClientPrefs.data.shaders) return new ErrorHandledRuntimeShader(shaderName);
 
-		#if (!flash && MODS_ALLOWED && sys)
-		if(!runtimeShaders.exists(name) && !initLuaShader(name))
+		if(!runtimeShaders.exists(shaderName) && !initLuaShader(shaderName))
 		{
-			FlxG.log.warn('Shader $name is missing!');
-			return new FlxRuntimeShader();
+			Log.warn('Shader $shaderName is missing!');
+			return new ErrorHandledRuntimeShader(shaderName);
 		}
 
-		var arr:Array<String> = runtimeShaders.get(name);
-		return new FlxRuntimeShader(arr[0], arr[1]);
+		var arr:Array<String> = runtimeShaders.get(shaderName);
+		return new ErrorHandledRuntimeShader(shaderName, arr[0], arr[1]);
 		#else
-		FlxG.log.warn("Platform unsupported for Runtime Shaders!");
+		Log.warn("Platform unsupported for Runtime Shaders!");
 		return null;
 		#end
 	}
 
-	public function initLuaShader(name:String)
-	{
+	function initLuaShader(name:String, ?glslVersion:Int = 120) {
 		if(!ClientPrefs.data.shaders) return false;
 
-		#if (MODS_ALLOWED && !flash && sys)
+		#if (!flash && sys)
 		if(runtimeShaders.exists(name))
 		{
-			FlxG.log.warn('Shader $name was already initialized!');
+			Log.warn('Shader $name was already initialized!');
 			return true;
 		}
 
-		var foldersToCheck:Array<String> = [Paths.mods('shaders/')];
-		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
-			foldersToCheck.insert(0, Paths.mods(Mods.currentModDirectory + '/shaders/'));
-
-		for(mod in Mods.getGlobalMods())
-			foldersToCheck.insert(0, Paths.mods(mod + '/shaders/'));
-		
-		for (folder in foldersToCheck)
+		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'shaders/'))
 		{
-			if(FileSystem.exists(folder))
+			var frag:String = folder + name + '.frag';
+			var vert:String = folder + name + '.vert';
+			var found:Bool = false;
+			if(FileSystem.exists(frag))
 			{
-				var frag:String = folder + name + '.frag';
-				var vert:String = folder + name + '.vert';
-				var found:Bool = false;
-				if(FileSystem.exists(frag))
-				{
-					frag = File.getContent(frag);
-					found = true;
-				}
-				else frag = null;
+				frag = File.getContent(frag);
+				found = true;
+			}
+			else frag = null;
 
-				if(FileSystem.exists(vert))
-				{
-					vert = File.getContent(vert);
-					found = true;
-				}
-				else vert = null;
+			if(FileSystem.exists(vert))
+			{
+				vert = File.getContent(vert);
+				found = true;
+			}
+			else vert = null;
 
-				if(found)
-				{
-					runtimeShaders.set(name, [frag, vert]);
-					//Log.trace('Found shader $name!');
-					return true;
-				}
+			if(found)
+			{
+				runtimeShaders.set(name, [frag, vert]);
+				//trace('Found shader $name!');
+				return true;
 			}
 		}
-		FlxG.log.warn('Missing shader $name .frag AND .vert files!');
+			#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+			addTextToDebug('Missing shader $name .frag AND .vert files!', FlxColor.RED);
+			#else
+			Log.warn('Missing shader $name .frag AND .vert files!');
+			#end
 		#else
-		FlxG.log.warn('This platform doesn\'t support Runtime Shaders!', false, false, FlxColor.RED);
+		Log.warn('This platform doesn\'t support Runtime Shaders!');
 		#end
 		return false;
 	}
@@ -7115,7 +7110,6 @@ class OptimizedFlxText extends FlxText {
 		return super.set_text(v);
 	}
 }
-
 class ProxyMap<V> implements Map.IMap<String, V> {
 	var originalMap:Map<String, Dynamic>;
 	var tempMap:Map<String, V>;

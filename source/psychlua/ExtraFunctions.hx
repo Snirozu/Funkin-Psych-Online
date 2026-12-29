@@ -1,5 +1,6 @@
 package psychlua;
 
+import haxe.io.Path;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -214,10 +215,10 @@ class ExtraFunctions
 			try {
 				#if MODS_ALLOWED
 				if(!absolute)
-					File.saveContent(Paths.mods(path), content);
+					File.saveContent(Path.join([Sys.getCwd(), Paths.mods(path)]), content);
 				else
 				#end
-					File.saveContent(path, content);
+					File.saveContent(Path.join([Sys.getCwd(), path]), content);
 
 				return true;
 			} catch (e:Dynamic) {

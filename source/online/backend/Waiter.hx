@@ -4,6 +4,7 @@ import flixel.FlxBasic;
 import sys.thread.Mutex;
 
 //thread safe function handler
+@:deprecated('Will be replaced in favor of `Async`')
 class Waiter extends FlxBasic {
     // separated into two queues because sometimes a task is targeted to be run for a specific flxstate
     // this clears after the flxstate switches

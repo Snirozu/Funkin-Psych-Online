@@ -1,5 +1,6 @@
 package backend;
 
+import haxe.io.Path;
 import haxe.Timer;
 import io.colyseus.serializer.schema.types.*;
 import externs.WinAPI;
@@ -48,7 +49,7 @@ class CoolUtil
 		#if (sys && MODS_ALLOWED)
 		var formatted:Array<String> = path.split(':'); //prevent "shared:", "preload:" and other library names on file path
 		path = formatted[formatted.length-1];
-		if(FileSystem.exists(path)) daList = File.getContent(path);
+		if(FileSystem.exists(path)) daList = File.getContent(Path.join([Sys.getCwd(), path]));
 		#else
 		if(Assets.exists(path)) daList = Assets.getText(path);
 		#end
