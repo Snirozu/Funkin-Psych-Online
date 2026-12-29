@@ -106,7 +106,7 @@
 		<haxelib version="3.2.2" name="flixel-addons"/>
 		<haxelib version="1.5.1" name="flixel-tools"/>
 		<haxelib version="2.6.4" name="flixel-ui"/>
-		<haxelib version="4.3.2" name="hxcpp"/>
+		<haxelib version="git" url="https://github.com/FunkinCrew/hxcpp" ref="424e69eb15d454a19ad40e3ec9cad34277f82e01" name="hxcpp"/>
 		<haxelib version="1.4.0" name="tjson"/>
 		<haxelib version="0.17.13" name="colyseus"/>
 		<haxelib version="1.0.15" name="colyseus-websocket"/>
